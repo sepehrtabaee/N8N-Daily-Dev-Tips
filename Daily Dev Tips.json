@@ -1,0 +1,677 @@
+{
+  "name": "Daily Dev Tips",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 0 8,18 * * *"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        -32
+      ],
+      "id": "6cb187e7-a394-4710-a5dd-5843705d67e3",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5.1",
+          "mode": "list",
+          "cachedResultName": "gpt-5.1"
+        },
+        "builtInTools": {
+          "webSearch": {
+            "searchContextSize": "medium",
+            "country": "US"
+          }
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -256,
+        192
+      ],
+      "id": "10f54d49-7c3d-4121-bce3-fbed94edf8a2",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "name": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\"caption\":\"\", \"category\":\"\", \"artistprompt\":\"\"}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        272,
+        192
+      ],
+      "id": "bcae9eaf-7e3a-44fb-8a0d-610c8ae6b710",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Goal: Come up with an idea for a c\nTopic Categories: 1. Coding Tip, 2. AI Tool, 3. GitHub Project, 4. Dev Meme, 5. Productivity Tip\nCriteria: This should be a new topic compared to the previous posts. Use tools to capture previous posts and the last post category.\nPurpose: The post should be educational, useful and motivational.\n\nUse Fetch Last Category to get the last post category and try to avoid a topic in that category.\n\nUse the 'Find Similar Posts' tool to check if your idea closely resembles previous posts, and make adjustments if needed.\"\n\nOutput Format:\n{caption:\"\", category:\"\", artistprompt: \"\"}\n\ncaption: the caption that will be used for the post. Make sure the caption is detailed and informational.\nartistprompt: the prompt that will be given to the artist agent to generate an image for this social media post. make this as detailed as possible.\n",
+        "hasOutputParser": true,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -64,
+        -48
+      ],
+      "id": "e9cdc418-c449-43bc-86f3-9b372b29ef3d",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "model": "gpt-image-1",
+        "prompt": "={{ $('AI Agent').item.json.output.artistprompt }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        560,
+        -48
+      ],
+      "id": "fb5e7079-a26f-4d6a-a45a-0da115c8843f",
+      "name": "Artist",
+      "credentials": {
+        "openAiApi": {
+          "name": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "binaryData": true,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        464,
+        192
+      ],
+      "id": "773799ed-44a0-4330-8932-ed2f2f2ae67d",
+      "name": "Send a photo message",
+      "credentials": {
+        "telegramApi": {
+          "name": "REPLACE_WITH_YOUR_TELEGRAM_CREDENTIAL"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "chatId": "<TELEGRAM_CHAT_ID>",
+        "text": "={{ $('Caption Editor').item.json.output[0].content[0].text.message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        672,
+        192
+      ],
+      "id": "c7d102fe-7d2f-4fcc-81d7-8c657cf718c7",
+      "name": "Send a text message",
+      "credentials": {
+        "telegramApi": {
+          "name": "REPLACE_WITH_YOUR_TELEGRAM_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-5.1",
+          "mode": "list",
+          "cachedResultName": "GPT-5.1"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=Review and revise this social media caption if needed: {{ $json.output.caption }}. Adjust the wording so it feels educational and informative rather than promotional. The caption should focus on sharing useful insights or teaching something valuable, and it should sound natural and human—never robotic or like an advertisement.\n\nEnsure the caption is under 2,000 characters total, including letters, spaces, emojis, hashtags, and punctuation.\n\nReply only with the revised caption and nothing else."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {
+          "textFormat": {
+            "textOptions": {
+              "type": "json_schema"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        -48
+      ],
+      "id": "a3734fb1-0ee3-4c4c-a1ec-0d5d92b30f6f",
+      "name": "Caption Editor",
+      "credentials": {
+        "openAiApi": {
+          "name": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT category AS LastUsedCategory FROM posts where category is not null order by 1 desc",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        96,
+        144
+      ],
+      "id": "207d7630-a2fb-40a3-a15e-7f494d182020",
+      "name": "Fetch Last Category",
+      "credentials": {
+        "postgres": {
+          "name": "REPLACE_WITH_YOUR_POSTGRES_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $('AI Agent').item.json.output.caption }}{{ $('AI Agent').item.json.output.category }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1.1,
+      "position": [
+        1048,
+        192
+      ],
+      "id": "89e2c4b6-cc81-49de-a29a-403f202fa96f",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "posts_vectors",
+        "options": {
+          "columnNames": {
+            "values": {
+              "contentColumnName": "content"
+            }
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        16
+      ],
+      "id": "92b89e9b-f1fe-46f2-ae4f-31acff0edd9b",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "name": "REPLACE_WITH_YOUR_POSTGRES_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        920,
+        192
+      ],
+      "id": "2d2a94ff-bbf7-45fb-8398-1e452ab33b86",
+      "name": "Embeddings OpenAI1",
+      "credentials": {
+        "openAiApi": {
+          "name": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Selects previous social media posts, to make sure the current post is not very similar.",
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "posts",
+          "mode": "list",
+          "cachedResultName": "posts"
+        },
+        "limit": 30,
+        "where": {
+          "values": []
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        -96,
+        160
+      ],
+      "id": "f3a99a1e-f100-4b87-a48e-6aca22095edb",
+      "name": "Fetch Recent Posts",
+      "credentials": {
+        "postgres": {
+          "name": "REPLACE_WITH_YOUR_POSTGRES_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        -80,
+        416
+      ],
+      "id": "fe8c3a94-b911-49de-a2f6-ca4292522626",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "name": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "Use this find similar previous posts to the new post you are going to publish.",
+        "tableName": {
+          "__rl": true,
+          "value": "posts_vectors",
+          "mode": "list",
+          "cachedResultName": "posts_vectors"
+        },
+        "topK": 3,
+        "includeDocumentMetadata": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStoreSupabase",
+      "typeVersion": 1.3,
+      "position": [
+        -80,
+        288
+      ],
+      "id": "4ffef09a-392f-435e-9507-b80bce622eed",
+      "name": "Find Similar Posts",
+      "credentials": {
+        "supabaseApi": {
+          "name": "REPLACE_WITH_YOUR_SUPABASE_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "posts",
+          "mode": "list",
+          "cachedResultName": "posts"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "caption": "={{ $('Caption Editor').item.json.output[0].content[0].text.message }}",
+            "category": "={{ $('AI Agent').item.json.output.category }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "options",
+              "canBeUsedToMatch": true,
+              "options": [
+                {
+                  "name": "Coding Tip",
+                  "value": "Coding Tip"
+                },
+                {
+                  "name": "AI Tools",
+                  "value": "AI Tools"
+                },
+                {
+                  "name": "GitHub Project",
+                  "value": "GitHub Project"
+                },
+                {
+                  "name": "Dev Meme",
+                  "value": "Dev Meme"
+                },
+                {
+                  "name": "Productivity Tip",
+                  "value": "Productivity Tip"
+                }
+              ]
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "image",
+              "displayName": "image",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        800,
+        16
+      ],
+      "id": "b103924e-0a30-409e-bfb2-70fa15de3443",
+      "name": "Insert rows in a table",
+      "credentials": {
+        "postgres": {
+          "name": "REPLACE_WITH_YOUR_POSTGRES_CREDENTIAL"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE posts_vectors pv set post_id = (SELECT id from posts order by 1 desc limit 1)\nwhere pv.post_id is null",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1264,
+        16
+      ],
+      "id": "f0f0d8fc-2457-4c43-9f14-ee4db3fdb8ee",
+      "name": "Update Post Ids in the Vector Table",
+      "credentials": {
+        "postgres": {
+          "name": "REPLACE_WITH_YOUR_POSTGRES_CREDENTIAL"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Caption Editor",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Artist": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a photo message": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        [
+          {
+            "node": "Insert rows in a table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Caption Editor": {
+      "main": [
+        [
+          {
+            "node": "Artist",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Last Category": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store": {
+      "main": [
+        [
+          {
+            "node": "Update Post Ids in the Vector Table",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Recent Posts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Find Similar Posts",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Similar Posts": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert rows in a table": {
+      "main": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Post Ids in the Vector Table": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "<VERSION_ID>",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "<INSTANCE_ID>"
+  },
+  "id": "<WORKFLOW_ID>",
+  "tags": []
+}

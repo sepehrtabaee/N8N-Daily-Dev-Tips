@@ -29,6 +29,12 @@ This repo contains an n8n workflow (`Daily Dev Tips.json`) that **generates a ne
   - `Default Data Loader` → `Embeddings OpenAI1` → `Postgres PGVector Store` (`posts_vectors`): creates and stores an embedding for the new post content.
   - `Update Post Ids in the Vector Table`: backfills `post_id` for newly inserted vector rows that don’t have it set.
 
+## Workflow Screenshot
+
+![Workflow screenshot (@images/Workflow.png)](images/Workflow.png)
+
+`@images/Workflow.png`
+
 ## Data model (Postgres)
 
 The workflow expects two tables: one for posts and one for embeddings (vector store).

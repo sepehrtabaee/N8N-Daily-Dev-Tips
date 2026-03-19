@@ -99,8 +99,7 @@
         "openAiApi": {
           "name": "REPLACE_WITH_YOUR_OPENAI_CREDENTIAL"
         }
-      },
-      "disabled": true
+      }
     },
     {
       "parameters": {
@@ -121,8 +120,7 @@
         "telegramApi": {
           "name": "REPLACE_WITH_YOUR_TELEGRAM_CREDENTIAL"
         }
-      },
-      "disabled": true
+      }
     },
     {
       "parameters": {

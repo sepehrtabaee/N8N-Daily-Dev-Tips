@@ -23,7 +23,7 @@ This repo contains an n8n workflow (`Daily Dev Tips.json`) that **generates a ne
 - **Caption Editor (OpenAI)**: rewrites the caption to sound human, educational (not promotional), and < 2,000 chars.
 - **Telegram**
   - **Send a text message**: sends the final caption to the configured chat.
-  - (Optional / currently disabled) **Artist** + **Send a photo message**: image generation + sending a photo to Telegram are present but disabled in the provided workflow export.
+  - **Artist** + **Send a photo message**: generates an image and sends it to Telegram (alongside the text caption). If you don’t want images, disable these two nodes.
 - **Postgres**
   - `Insert rows in a table` (`posts`): stores `{ caption, category }`.
   - `Default Data Loader` → `Embeddings OpenAI1` → `Postgres PGVector Store` (`posts_vectors`): creates and stores an embedding for the new post content.
@@ -69,7 +69,7 @@ on public.posts_vectors using ivfflat (embedding) with (lists = 100);
 - **n8n** with the LangChain nodes available (nodes used include OpenAI chat model, embeddings, agent, structured output parser, vector store).
 - **OpenAI API credentials**:
   - Chat model used in the export: `gpt-5.1`
-  - Image model (optional/disabled): `gpt-image-1`
+  - Image model used for the Artist node: `gpt-image-1`
   - Embeddings node: OpenAI embeddings (configured via n8n OpenAI credentials)
 - **Postgres** with pgvector enabled (for `posts_vectors.embedding`).
 - **Supabase** credentials (used by the workflow’s `Find Similar Posts` vector store tool as exported).
@@ -112,6 +112,6 @@ on public.posts_vectors using ivfflat (embedding) with (lists = 100);
   - how many posts are retrieved (e.g., `Fetch Recent Posts` limit)
   - vector search `topK` in `Find Similar Posts`
   - the agent prompt instructions around “similar enough”
-- **Images**: enable `Artist` and `Send a photo message` if you want to generate and send an image, then ensure the flow passes binary image data correctly.
+- **Images**: the workflow includes image generation + Telegram photo sending. If you don’t want images, disable `Artist` and `Send a photo message`.
 
 
